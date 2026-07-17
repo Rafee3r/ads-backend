@@ -36,16 +36,17 @@ En Vercel: **Project → Settings → Environment Variables**. Agrega:
 | Nombre | Valor | Obligatorio |
 |---|---|---|
 | `OPENAI_API_KEY` | tu key de OpenAI (`sk-...`) | ✅ Si |
-| `OPENAI_IMAGE_MODEL` | `gpt-image-1` (o el modelo actual) | opcional |
+| `OPENAI_IMAGE_MODEL` | `gpt-image-2` | opcional (ya es el default) |
+| `OPENAI_IMAGE_QUALITY` | `high` | opcional (ya es el default) |
 | `ALLOWED_ORIGINS` | `https://tusitio.com,https://www.tusitio.com` | recomendado |
 | `PROXY_SECRET` | un texto secreto cualquiera | opcional |
 
 Despues de agregarlas, **vuelve a hacer Deploy** (Deployments → ... → Redeploy)
 para que tomen efecto.
 
-> **Nota sobre "GPT Image 2.0":** el ID publico del modelo de imagenes de OpenAI
-> hoy es `gpt-image-1`. Cuando OpenAI publique uno mas nuevo, solo cambias la
-> variable `OPENAI_IMAGE_MODEL` — no hay que tocar el codigo.
+> **Modelo y calidad:** usamos **GPT Image 2** siempre en calidad **high**. Ya
+> vienen como default en el codigo, asi que no necesitas configurar nada — solo
+> si algun dia quieres bajar la calidad para pruebas, cambias `OPENAI_IMAGE_QUALITY`.
 
 ## Paso 3 — Probar
 
