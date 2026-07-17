@@ -1,0 +1,10 @@
+{
+  "name": "ads-backend",
+  "version": "1.0.0",
+  "description": "Backend seguro (proxy) para generar imagenes de anuncios con OpenAI y otras APIs, sin exponer las keys.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

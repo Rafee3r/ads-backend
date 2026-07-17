@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de imagenes para anuncios</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px; margin: 0 auto; padding: 24px;
+      background: #0f1115; color: #e8eaed;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    p.sub { color: #9aa0a6; margin-top: 0; font-size: 14px; }
+    label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+    textarea, input, select {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid #33373d; background: #1a1d23; color: #e8eaed; font-size: 15px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    button {
+      margin-top: 20px; width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: #4f7cff; color: white; font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: default; }
+    #status { margin-top: 16px; font-size: 14px; min-height: 20px; }
+    #status.error { color: #ff6b6b; }
+    #result img { width: 100%; border-radius: 12px; margin-top: 16px; }
+    details { margin-top: 24px; font-size: 13px; color: #9aa0a6; }
+    summary { cursor: pointer; }
+    code { background: #1a1d23; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>🖼️ Generador de imagenes para anuncios</h1>
+  <p class="sub">Prueba tu backend seguro. La API key nunca sale del servidor.</p>
+
+  <label for="backend">URL del backend</label>
+  <input id="backend" value="/api/image"
+         placeholder="/api/image  o  https://tu-backend.vercel.app/api/image" />
+
+  <label for="prompt">Describe la imagen del anuncio</label>
+  <textarea id="prompt" placeholder="Ej: Foto profesional de una zapatilla deportiva blanca sobre fondo degradado azul, estilo publicitario, luz de estudio"></textarea>
+
+  <div class="row">
+    <div>
+      <label for="size">Tamano</label>
+      <select id="size">
+        <option value="1024x1024">Cuadrado (1024x1024)</option>
+        <option value="1024x1536">Vertical (1024x1536)</option>
+        <option value="1536x1024">Horizontal (1536x1024)</option>
+      </select>
+    </div>
+    <div>
+      <label for="secret">Secreto (opcional)</label>
+      <input id="secret" placeholder="solo si configuraste PROXY_SECRET" />
+    </div>
+  </div>
+
+  <button id="go">Generar imagen</button>
+  <div id="status"></div>
+  <div id="result"></div>
+
+  <details>
+    <summary>¿Como llamo a esto desde mi propia app?</summary>
+    <pre><code>const r = await fetch("https://TU-BACKEND.vercel.app/api/image", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ prompt: "tu texto aqui", size: "1024x1024" })
+});
+const data = await r.json();
+// data.images[0] es una imagen lista para &lt;img src=...&gt;</code></pre>
+  </details>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const btn = $("go");
+
+    btn.addEventListener("click", async () => {
+      const prompt = $("prompt").value.trim();
+      const backend = $("backend").value.trim() || "/api/image";
+      const size = $("size").value;
+      const secret = $("secret").value.trim();
+      const status = $("status");
+      const result = $("result");
+
+      result.innerHTML = "";
+      status.className = "";
+
+      if (!prompt) {
+        status.className = "error";
+        status.textContent = "Escribe una descripcion primero.";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Generando... (puede tardar 10-30 segundos)";
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (secret) headers["x-proxy-secret"] = secret;
+
+        const r = await fetch(backend, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ prompt, size }),
+        });
+        const data = await r.json();
+
+        if (!r.ok) throw new Error(data.error || "Error del servidor");
+
+        status.textContent = "Listo ✅  (modelo: " + (data.model || "?") + ")";
+        (data.images || []).forEach((src) => {
+          const img = document.createElement("img");
+          img.src = src;
+          result.appendChild(img);
+        });
+      } catch (err) {
+        status.className = "error";
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
